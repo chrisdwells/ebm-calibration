@@ -184,7 +184,7 @@ def fit_model(y, k, alpha=0, C_init=None, κ_init=None, ϵ_init=None, F_init=Non
     if ϵ_init is None:
         ϵ_init = 1.
     if F_init is None:
-        F_init = 5.9
+        F_init = 8.0
     
     log_theta_init = pack(C_init, κ_init, ϵ_init, F_init)
     res = minimize(mse_loss, log_theta_init, args=(y, k, alpha), method='L-BFGS-B')
