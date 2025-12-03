@@ -650,3 +650,73 @@ plt.savefig(
     "../figures/for_paper/fig4_crossing_times.png"
 )
 
+                   
+#%%
+#overshoot conf fig
+
+comps = [
+    # [[150, 3], [150, 2]],# [[l1, k1], [l2, k2]]
+    # [[300, 3], [150, 3]],
+    [[900, 3], [150, 3]],
+    ]
+
+linestyles = ['solid', 'dashed', 'dotted']
+
+idx_end = np.where(f.timebounds == 2500)[0][0]
+
+time_roll = np.convolve(f.timebounds[:idx_end], np.ones(l_roll)/l_roll, mode='valid')
+
+fig, axs = plt.subplots(4, 4, figsize=(12, 12))
+axs = axs.ravel()
+
+esm_plot = [esm for esm in esms if 900 in fair_ssp_output[esm]['3layer']['GMST'].keys()]
+
+for i, esm in enumerate(esm_plot):
+    for c_i, comp in enumerate(comps):
+
+        l1 = comp[0][0]
+        k1 = comp[0][1]
+        
+        l2 = comp[1][0]
+        k2 = comp[1][1]
+        
+        if l1 in fair_ssp_output[esm][f'{k1}layer']['GMST'
+            ].keys() and l2 in fair_ssp_output[esm][f'{k2}layer']['GMST'].keys():
+        
+            for s_i, scen in enumerate(scenarios):
+                
+                gmst_roll = np.convolve(fair_ssp_output[esm][f'{k1}layer']['GMST'][l1][:idx_end,s_i] - fair_ssp_output[
+                    esm][f'{k2}layer']['GMST'][l2][:idx_end,s_i], np.ones(l_roll)/l_roll, mode='valid')
+
+                axs[i].plot(time_roll, gmst_roll, color=colors_pd.loc[
+                        colors_pd['name'] == scen_names[scen]]['color'].values[0],
+                        linestyle = linestyles[c_i])
+                
+    axs[i].set_title(f'{esm}')
+    axs[i].set_xlabel('Years')
+    if i % 4 == 0:
+        axs[i].set_ylabel('K')
+    axs[i].axhline(y=0, color='grey', linestyle='--')
+    
+handles = []
+for scen in scenarios:
+    handles.append(Line2D([0], [0], label=f'{scen}', color=colors_pd.loc[
+        colors_pd['name'] == scen_names[scen]]['color'].values[0]))
+for c_i, comp in enumerate(comps):
+    l1 = comp[0][0]
+    k1 = comp[0][1]
+    
+    l2 = comp[1][0]
+    k2 = comp[1][1]
+    
+    handles.append(Line2D([0], [0], label=f'{l1} (k={k1}) - {l2} (k={k2})', linestyle = linestyles[c_i], color='grey'))
+
+# fig.legend(handles=handles, ncol=2, bbox_to_anchor=[0.6, 0.11], loc='center', prop={'size': 12})
+
+for j in np.arange(len(esm_plot), 16):
+    axs[j].set_visible(False)
+
+plt.tight_layout()
+plt.savefig(
+    "../figures/misc/overshoot_timeseries.png"
+)

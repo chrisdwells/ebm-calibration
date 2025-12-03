@@ -13,6 +13,7 @@ import xarray
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import numpy as np
+import os 
 
 layers = [2,3] 
 
@@ -272,3 +273,72 @@ for n in ['Full', 'Last100']:
     perc_better_with_3 = 100*(np.sum(np.array(err_2_minus_3) >= 0)/err_2_minus_3.shape[0])
     print(f'3 layer better for {n} in {np.around(np.mean(perc_better_with_3), decimals=0) } of cases')
             
+    
+#%%
+
+
+# Fig for overshoot ppt - 4xCO2 ESM data
+
+os.makedirs("../figures/misc", exist_ok=True)
+
+fig = plt.figure(figsize=(8, 8))
+
+for i, esm in enumerate(esms):
+
+    l0 = fair_4xco2_output[esm]['ESM'].shape[0]
+    time = np.arange(l0)
+    
+    plt.plot(time, fair_4xco2_output[esm]['ESM'], color='C0')
+    
+plt.xlim([0,150])
+plt.ylim([0,14])
+plt.ylabel('GMST (K)')
+plt.xlabel('Time (years)')
+
+plt.tight_layout()
+plt.savefig(
+    "../figures/misc/4xCO2_150.png"
+)
+
+
+fig = plt.figure(figsize=(8, 8))
+
+for i, esm in enumerate(esms):
+
+    l0 = fair_4xco2_output[esm]['ESM'].shape[0]
+    time = np.arange(l0)
+    
+    plt.plot(time[:900], fair_4xco2_output[esm]['ESM'][:900], color='C1')
+    plt.plot(time[:150], fair_4xco2_output[esm]['ESM'][:150], color='C0')
+    
+plt.xlim([0,900])
+plt.ylim([0,14])
+plt.ylabel('GMST (K)')
+plt.xlabel('Time (years)')
+
+plt.tight_layout()
+plt.savefig(
+    "../figures/misc/4xCO2_900.png"
+)
+ 
+
+fig = plt.figure(figsize=(8, 8))
+
+for i, esm in enumerate(esms):
+
+    l0 = fair_4xco2_output[esm]['ESM'].shape[0]
+    time = np.arange(l0)
+    
+    plt.plot(time, fair_4xco2_output[esm]['ESM'], color='C2')
+    plt.plot(time[:900], fair_4xco2_output[esm]['ESM'][:900], color='C1')
+    plt.plot(time[:150], fair_4xco2_output[esm]['ESM'][:150], color='C0')
+        
+plt.xlim([0,3000])
+plt.ylim([0,14])
+plt.ylabel('GMST (K)')
+plt.xlabel('Time (years)')
+
+plt.tight_layout()
+plt.savefig(
+    "../figures/misc/4xCO2_full.png"
+)   
