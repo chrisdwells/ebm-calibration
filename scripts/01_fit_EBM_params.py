@@ -97,8 +97,6 @@ for esm in full_esms:
                     with open('../data/output/ebm_params.pkl', 'wb') as handle:
                         pickle.dump(ebm_params, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
-                    
 #%%
-
 with open('../data/output/ebm_params.pkl', 'wb') as handle:
     pickle.dump(ebm_params, handle, protocol=pickle.HIGHEST_PROTOCOL)

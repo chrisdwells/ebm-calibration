@@ -16,6 +16,9 @@ import scipy.sparse.linalg
 import scipy.stats
 import pandas as pd
 
+from matplotlib.scale import FuncScale
+
+
 # Estimates ECS, TCR, other EBM properties; plots 1, S4
 
 layers = [2, 3]
@@ -124,15 +127,35 @@ for k in layers:
 
 
 #%%
+
+bp = 1000
+ep = 6000
+
+# piecewise transform
+def forward(x):
+    x = np.asarray(x, dtype=float)
+    y = np.zeros_like(x)
+    y[x <= bp] = 0.5 * x[x <= bp] / bp
+    y[x > bp]  = 0.5 + 0.5 * (x[x > bp] - bp) / (ep - bp)
+    return y
+
+def inverse(y):
+    y = np.asarray(y, dtype=float)
+    x = np.zeros_like(y)
+    x[y <= 0.5] = y[y <= 0.5] / 0.5 * bp
+    x[y >  0.5] = bp + (y[y >  0.5] - 0.5) / 0.5 * (ep - bp)
+    return x
+
+
 # Figure 1
 
 cmap = mpl.colormaps['plasma']
 
 k = 3
 
-fig = plt.figure(figsize=(6, 6))
+fig = plt.figure(figsize=(8, 6.3))
 
-fig.add_subplot(111)
+ax = fig.add_subplot(111)
     
 for e_i, esm in enumerate(ebm_params.keys()):
     plot_data_ls = list(ebm_params[esm][f'{k}layer'].keys())
@@ -151,27 +174,30 @@ for e_i, esm in enumerate(ebm_params.keys()):
     
     idxs = np.argsort(plot_data_ls)
     
-    plt.scatter(np.asarray(plot_data_ls)[idxs], np.asarray(plot_data)[idxs], 
+    ax.scatter(np.asarray(plot_data_ls)[idxs], np.asarray(plot_data)[idxs], 
          color=cmap(e_i/len(ebm_params.keys())), marker=markers_list[e_i],
              s=100)
     
-    plt.plot(np.asarray(plot_data_ls)[idxs], np.asarray(plot_data)[idxs], color=cmap(e_i/len(ebm_params.keys())))
+    ax.plot(np.asarray(plot_data_ls)[idxs], np.asarray(plot_data)[idxs], color=cmap(e_i/len(ebm_params.keys())))
 
-plt.ylabel('ECS (K)')
+ax.set_ylabel('ECS (K)')
 
-plt.xlabel('Training length (years)')
+ax.set_xlabel('Training length (years)')
 
 handles = []
 for e_i, esm in enumerate(ebm_params.keys()):
     handles.append(Line2D([], [], label=f'{esm}', color=cmap(e_i/len(ebm_params.keys())), marker=markers_list[e_i]))
-plt.legend(handles=handles, ncol=2)
+ax.legend(handles=handles, ncol=1, loc= 'upper right')
+
+ax.set_xscale('function', functions=(forward, inverse))
+
+ax.set_xticks(
+    ticks=[0, 150, 300, 500, 900, 1000, 2000, 3000, 4000, 5000, 6000], 
+    labels=['0', '150', '300', '500', '900', '1000', '2000', '3000', '4000', '5000', '6000'])
+
+ax.axvline(x=1000, linestyle='--', color='grey')
 
 plt.suptitle(f'ECS against Training length for 3-layer fit ({len(list(ebm_params.keys()))} ESMs)')
-
-plt.xticks(
-    ticks=[0, 150, 300, 500, 900, 1000, 2000, 3000, 4000, 5000, 6000], 
-    labels=['0', '', '', '', '', '1000', '2000', '3000', '4000', '5000', '6000'])
-
 
 plt.tight_layout()
 plt.savefig(
@@ -182,7 +208,7 @@ plt.savefig(
 # Fig S4 timescales, response
 cmap = mpl.colormaps['plasma']
 
-fig, axs = plt.subplots(1, 3, figsize=(14, 9))
+fig, axs = plt.subplots(3, 1, figsize=(10, 12))
 
 
 for e_i, esm in enumerate(ebm_outputs['3layer'].keys()):
@@ -224,12 +250,12 @@ axs[1].set_title('Deep ocean timescale on L 3 layers')
 
 
 axs[0].set_ylabel('Years')
-axs[0].set_xlabel('Training length (years)')
-axs[1].set_xlabel('Training length (years)')
+# axs[0].set_xlabel('Training length (years)')
+# axs[1].set_xlabel('Training length (years)')
 
-axs[0].text(-0.08, 1.01, 'a)', transform=axs[0].transAxes)
-axs[1].text(-0.08, 1.01, 'b)', transform=axs[1].transAxes)
-axs[2].text(-0.08, 1.01, 'c)', transform=axs[2].transAxes)
+axs[0].text(-0.04, 1.01, 'a)', transform=axs[0].transAxes)
+axs[1].text(-0.04, 1.01, 'b)', transform=axs[1].transAxes)
+axs[2].text(-0.04, 1.01, 'c)', transform=axs[2].transAxes)
 
 handles = []
 for e_i, esm in enumerate(ebm_params.keys()):
@@ -257,6 +283,27 @@ for t_i in np.arange(3):
     handles.append(Line2D([0], [0], label=f'Layer {t_i+1}', marker = markers_list[t_i], 
                   color=f'C{t_i}', linestyle=''))
 axs[2].legend(handles=handles)
+
+
+axs[0].set_xscale('function', functions=(forward, inverse))
+axs[1].set_xscale('function', functions=(forward, inverse))
+axs[2].set_xscale('function', functions=(forward, inverse))
+
+axs[0].axvline(x=1000, linestyle='--', color='grey')
+axs[1].axvline(x=1000, linestyle='--', color='grey')
+axs[2].axvline(x=1000, linestyle='--', color='grey')
+
+
+axs[0].set_xticks(
+    ticks=[0, 150, 300, 500, 900, 1000, 2000, 3000, 4000, 5000, 6000], 
+    labels=['0', '150', '300', '500', '900', '1000', '2000', '3000', '4000', '5000', '6000'])
+axs[1].set_xticks(
+    ticks=[0, 150, 300, 500, 900, 1000, 2000, 3000, 4000, 5000, 6000], 
+    labels=['0', '150', '300', '500', '900', '1000', '2000', '3000', '4000', '5000', '6000'])
+axs[2].set_xticks(
+    ticks=[0, 150, 300, 500, 900, 1000, 2000, 3000, 4000, 5000, 6000], 
+    labels=['0', '150', '300', '500', '900', '1000', '2000', '3000', '4000', '5000', '6000'])
+
 
 plt.tight_layout()
 plt.savefig(
