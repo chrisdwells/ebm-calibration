@@ -1,5 +1,5 @@
 ESM,Length (years),Data Source
-CCSM3,2120,longRunMIP
+CCSM3,2120,longRunMIP (https://zenodo.org/records/17781198)
 CESM104,5900,longRunMIP
 CESM2,999,CMIP6 (10.22033/ESGF/CMIP6.7519)
 CNRMCM61,1850,longRunMIP

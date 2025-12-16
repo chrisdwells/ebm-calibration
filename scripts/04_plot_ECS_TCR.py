@@ -16,9 +16,6 @@ import scipy.sparse.linalg
 import scipy.stats
 import pandas as pd
 
-from matplotlib.scale import FuncScale
-
-
 # Estimates ECS, TCR, other EBM properties; plots 1, S4
 
 layers = [2, 3]
@@ -128,10 +125,10 @@ for k in layers:
 
 #%%
 
+# transform plot scale
 bp = 1000
 ep = 6000
 
-# piecewise transform
 def forward(x):
     x = np.asarray(x, dtype=float)
     y = np.zeros_like(x)
@@ -163,11 +160,7 @@ for e_i, esm in enumerate(ebm_params.keys()):
     
     for l in ebm_params[esm][f'{k}layer'].keys():
         
-        if esm == 'CNRMCM61' and l == 1850:
-            plot_data_ls.remove(l)
-
-            continue
-        elif len(ebm_params[esm][f'{k}layer'][l].keys()) == 0:
+        if len(ebm_params[esm][f'{k}layer'][l].keys()) == 0:
             plot_data_ls.remove(l)
         else:
             plot_data.append(ebm_outputs[f'{k}layer'][esm][l]['ECS'])
@@ -355,6 +348,7 @@ source_not_longrunmip = {
         'GFDL-ESM4':"Dunne et al., (2020)",
         'IPSL-CM6A-LR':"CMIP6 (10.22033/ESGF/CMIP6.5109)",
         'NorESM2-LM':"CMIP6 (10.22033/ESGF/CMIP6.7836)",
+        "CCSM3":"longRunMIP (https://zenodo.org/records/17781198)",
                     }
 
 

@@ -44,7 +44,7 @@ variables = {
 y_start = 1750
 y_end = 2500
 
-j_to_metres_slr = 0.0975*1E-24
+j_to_metres_slr = 0.0975*1E-24 # https://gmd.copernicus.org/articles/18/10017/2025/
 
 fair_ssp_output = {}
 
@@ -392,7 +392,6 @@ for v_i, var in enumerate(variables.keys()):
                     if y == 2500 and scen == 'ssp585' and var == 'SLR' and c_i == 2:
                         print(f'Median: {np.median(plot_data)} for {y}')
                         print(f'25, 75 %ile: {np.percentile(plot_data, [25, 75])} for {y}')
-        
         
         xticks = axs[v_i, y_i].get_xticks()
         axs[v_i, y_i].set_xticks(xticks[::len(comps)] + 0.5, labels=scens_to_plot, rotation=45)
